@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>강박사 종목분석 시스템</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <!-- React & Babel for in-browser JSX execution -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Noto Sans KR', sans-serif; background-color: #F8F9FA; }
+        #root { min-height: 100vh; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Constants from your JSX
+        const STEPS = [
+          {id:1,label:"업종분류"},{id:2,label:"밸류체인"},
+          {id:3,label:"대표종목"},{id:4,label:"기업개요"},
+          {id:5,label:"실적밸류"},{id:6,label:"Peer비교"},
+          {id:7,label:"이슈수급"},{id:8,label:"최종판단"},
+        ];
+        const V={bg:"#F8F9FA",wh:"#FFFFFF",or:"#FF6B00",oL:"#FFF3E6",oM:"#FFE0B2",tx:"#222",dm:"#555",mu:"#888",bd:"#E5E7EB",up:"#CC0000",dn:"#0044BB",gn:"#0D9E4F",sh:"0 2px 12px rgba(0,0,0,0.06)"};
+
+        // UI Components
+        function Cd({title, children}) {
+          return (
+            <div style={{background:V.wh, borderRadius:14, border:"1px solid "+V.bd, boxShadow:V.sh, padding:"24px 28px", marginBottom:18}}>
+              {title && (
+                <div style={{fontSize:17, fontWeight:700, color:V.or, marginBottom:18, display:"flex", alignItems:"center", gap:10}}>
+                  <div style={{width:5, height:20, background:V.or, borderRadius:2, flexShrink:0}}/>{title}
+                </div>
+              )}
+              {children}
+            </div>
+          );
+        }
+
+        // Main App
+        function App() {
+          const [tab, sTab] = useState(0);
+          const [tk, sTk] = useState("");
+          const [on, sOn] = useState(false);
+          const [ld, sLd] = useState(false);
+          const [lm, sLm] = useState("");
+          const [er, sEr] = useState("");
+          const [d1, s1] = useState(null);
+          const [d1m, s1m] = useState(null);
+          const [d2, s2] = useState(null);
+          const [d2m, s2m] = useState(null);
+          const [dn, sDn] = useState({});
+
+          const go = () => { if(tk.trim()){ sOn(true); sTab(0); s1(null); s1m(null); s2(null); s2m(null); sDn({}) } };
+          const rs = () => { sTk(""); sOn(false); sTab(0); s1(null); s1m(null); s2(null); s2m(null); sDn({}) };
+
+          // AI Logic simulation for Demo (Replace with real API calls if needed)
+          const gen = async (step) => {
+            sLd(true);
+            sLm(step === 1 ? "업종 및 매크로 분석 중..." : "밸류체인 구성 중...");
+            // Simulate delay
+            await new Promise(r => setTimeout(r, 1500));
+            
+            if(step === 1) {
+              s1({
+                company_name: tk,
+                stock_code: "000000",
+                market: "KOSPI",
+                gics: { sector: "반도체 및 반도체 장비", industry_group: "반도체", industry: "반도체", sub_industry: "반도체" },
+                themes: [{name: "AI 반도체", reason: "HBM 및 차세대 AI 가속기 수요의 핵심 수혜주임."}]
+              });
+              s1m({
+                macro_connection: { outlook: "positive", text: "금리 하향 안정화 및 AI 인프라 투자 확대로 긍정적 환경 조성.", factors: ["금리 인하", "빅테크 CAPEX 증대"] },
+                sector_outlook: { outlook: "positive", text: "HBM 공급 부족 및 고정가 상승으로 인한 실적 개선 가시성 높음.", factors: ["HBM 수요", "공급 제한"] }
+              });
+            } else if(step === 2) {
+              s2({
+                title: tk + " 중심 밸류체인",
+                narrative: "상류 원재료부터 하류 패키징까지의 흐름 분석",
+                steps: [
+                  {step_num: 1, name: "설계", desc: "반도체 회로 설계", companies: ["NVIDIA", "삼성전자"], is_target: false, margin_level: "high"},
+                  {step_num: 2, name: "제조", desc: "웨이퍼 가공 및 생산", companies: [tk, "TSMC"], is_target: true, margin_level: "medium"}
+                ]
+              });
+            }
+            sLd(false);
+          };
+
+          const oS = (o) => {
+            if(o==="positive") return {bg:"#F0FDF4",bd:"#BBF7D0",c:V.gn,ic:"📈",lb:"긍정적"};
+            if(o==="negative") return {bg:"#FFF5F5",bd:"#FECACA",c:V.up,ic:"📉",lb:"부정적"};
+            return {bg:V.bg,bd:V.bd,c:V.mu,ic:"➡️",lb:"중립"};
+          };
+
+          return (
+            <div style={{minHeight:"100vh", background:V.bg, color:V.tx}}>
+              <div style={{background:"linear-gradient(135deg,#FF6B00,#FF8F33)", padding:"18px 28px", display:"flex", alignItems:"center", gap:16, boxShadow:"0 2px 8px rgba(255,107,0,0.2)"}}>
+                <span style={{fontSize:22, fontWeight:600, color:"#fff", letterSpacing:1.5}}>강박사 종목분석</span>
+                {on && <div style={{marginLeft:"auto", background:"rgba(255,255,255,0.2)", color:"#fff", padding:"8px 20px", borderRadius:8, fontWeight:600, display:"flex", alignItems:"center", gap:10}}>
+                  📊 {tk} <span onClick={rs} style={{cursor:"pointer", opacity:.7, fontSize:12}}>✕</span>
+                </div>}
+              </div>
+              
+              <div style={{display:"flex", background:V.wh, borderBottom:"2px solid "+V.bd, padding:"0 28px", overflowX:"auto"}}>
+                {STEPS.map((s, i) => (
+                  <div key={s.id} onClick={() => i < 2 && on && sTab(i)} style={{padding:"14px 22px", fontSize:14, fontWeight:600, color:tab===i?V.or:(on && i<2?V.mu:"#ccc"), cursor:on && i<2?"pointer":"default", borderBottom:tab===i?"3px solid "+V.or:"3px solid transparent", whiteSpace:"nowrap"}}>
+                    {s.id}. {s.label}
+                  </div>
+                ))}
+              </div>
+
+              <div style={{padding:28, maxWidth:1100, margin:"0 auto"}}>
+                {!on ? (
+                  <div style={{textAlign:"center", padding:"80px 20px"}}>
+                    <h2 style={{fontSize:24, fontWeight:800, marginBottom:8}}>분석할 종목을 입력하세요</h2>
+                    <div style={{display:"flex", gap:8, maxWidth:480, margin:"32px auto"}}>
+                      <input value={tk} onChange={(e)=>sTk(e.target.value)} placeholder="예: SK하이닉스" style={{flex:1, padding:"14px 18px", fontSize:16, border:"1px solid "+V.bd, borderRadius:10, outline:"none"}} />
+                      <button onClick={go} style={{padding:"14px 24px", background:V.or, color:"#fff", border:"none", borderRadius:10, cursor:"pointer", fontWeight:700}}>분석 시작 →</button>
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    {ld ? (
+                      <div style={{textAlign:"center", padding:"60px 20px"}}>{lm}</div>
+                    ) : (
+                      tab === 0 ? (
+                        d1 ? (
+                          <Cd title="산업 분석">
+                            <div style={{fontSize:16, fontWeight:600, color:V.or}}>{d1.gics.sector}</div>
+                            {d1m && <div style={{marginTop:20, padding:15, background:oS(d1m.macro_connection.outlook).bg, borderRadius:10}}>
+                              <strong>{oS(d1m.macro_connection.outlook).ic} 매크로 연결:</strong> {d1m.macro_connection.text}
+                            </div>}
+                          </Cd>
+                        ) : <button onClick={()=>gen(1)}>AI 분석 생성</button>
+                      ) : <div>밸류체인 단계 (준비 중)</div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
